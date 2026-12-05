@@ -1,0 +1,18 @@
+{
+  "name": "foxji-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FoxJi audio archive desktop application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . 狐小记 --platform=win32 --arch=x64 --out=../release-package --overwrite --asar --icon=icon.ico --ignore=runtime --ignore=icon-square.png"
+  },
+  "author": "FoxJi",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-packager": "^17.1.2",
+    "png-to-ico": "^3.0.2"
+  }
+}

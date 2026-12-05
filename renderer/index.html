@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>狐小记 FoxJi</title>
+  <link rel="icon" type="image/png" href="assets/logo-transparent.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="assets/logo-transparent.png" alt="狐小记 FoxJi 图标">
+        <div><strong>狐小记</strong><span>FoxJi</span></div>
+      </div>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-view="library"><span class="nav-icon">▤</span>音频库</button>
+        <button class="nav-item" data-view="tags"><span class="nav-icon">#</span>标签管理</button>
+        <button class="nav-item" data-view="favorites"><span class="nav-icon">★</span>收藏夹</button>
+        <button class="nav-item" data-view="completeness"><span class="nav-icon">✓</span>资料补齐</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item recycle-entry" data-view="trash"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>回收站<span class="trash-badge" id="trash-count" hidden>0</span></button>
+        <div class="sidebar-footer" id="load-status" role="status" aria-live="polite">
+          <div class="load-status-head"><strong id="load-status-label">正在加载资料</strong><span class="load-status-right"><span id="load-progress-value">0%</span><button type="button" class="load-refresh" id="reload-data" title="重新加载资料" aria-label="重新加载资料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button></span></div>
+          <div class="load-progress" id="load-progress" role="progressbar" aria-label="资料加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-progress-bar"></div></div>
+          <span class="load-status-detail" id="load-status-detail">准备读取本地索引</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">音频库</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <label class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+              <input id="global-search" type="search" placeholder="搜索总结、转写、标题、标签或文件信息" autocomplete="off">
+            </label>
+            <div id="search-results" class="search-results" role="listbox" aria-label="搜索结果" hidden></div>
+          </div>
+          <button class="button primary" id="open-add">添加音频</button>
+        </div>
+      </header>
+
+      <section id="view-library" class="view active">
+        <div class="filter-bar">
+          <label>年份<select id="filter-year"><option value="all">全部年份</option></select></label>
+          <label>月份<select id="filter-month"><option value="all">全部月份</option></select></label>
+          <label>来源<select id="filter-source"><option value="all">全部来源</option><option value="local">有本地文件</option><option value="link">有云端链接</option><option value="none">未关联音频</option></select></label>
+          <label>标签<select id="filter-tag"><option value="all">全部标签</option></select></label>
+          <label class="sort-control">排序<select id="sort-order"><option value="date-desc">日期：新到旧</option><option value="date-asc">日期：旧到新</option><option value="title">标题</option><option value="duration">时长</option></select></label>
+          <button class="text-button" id="reset-filters">重置</button>
+        </div>
+        <div class="library-layout">
+          <section class="record-panel">
+            <div class="panel-heading"><span id="record-count">0 条记录</span><span>按年月分组</span></div>
+            <div id="record-list" class="record-list"></div>
+          </section>
+          <section id="record-detail" class="detail-panel"></section>
+        </div>
+      </section>
+
+      <section id="view-completeness" class="view">
+        <div id="completeness-stats" class="completeness-stats"></div>
+        <div id="completeness-content" class="completeness-content"></div>
+      </section>
+
+      <section id="view-tags" class="view">
+        <div id="tags-content" class="tags-content"></div>
+      </section>
+
+      <section id="view-trash" class="view">
+        <div class="trash-toolbar">
+          <strong id="trash-summary">回收站是空的</strong>
+          <button type="button" class="button danger-text" id="empty-trash">清空回收站</button>
+        </div>
+        <div id="trash-content" class="trash-content"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <dialog id="add-dialog" class="modal">
+    <form id="add-form" method="dialog">
+      <div class="modal-header"><div><span class="eyebrow">建立音频主记录</span><h2>添加音频</h2></div><button type="button" class="icon-button" data-close="add-dialog" aria-label="关闭">×</button></div>
+      <div class="source-tabs" role="tablist"><button type="button" class="active" data-source-tab="local">上传本地音频</button><button type="button" data-source-tab="link">添加阿里云链接</button></div>
+      <div id="add-local-pane" class="source-pane active">
+        <label class="drop-zone" for="audio-files"><strong>选择一个或多个音频文件</strong><span>支持常见音频格式；文件名示例：05月07日 德阳中小 威卡自控1.mp3</span><input id="audio-files" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg" multiple></label>
+        <div id="file-preview" class="file-preview">尚未选择文件</div>
+      </div>
+      <div id="add-link-pane" class="source-pane">
+        <label class="field">音频文件名<input id="link-name" placeholder="05月07日 德阳中小 威卡自控1.mp3"></label>
+        <label class="field">阿里云视频点播音频地址<input id="link-url" type="url" placeholder="https://... 或 http://..."></label>
+        <p class="field-hint">支持 HTTP 与 HTTPS；HTTPS 连接失败时会尝试同地址的 HTTP 版本。正式版可只保存地址，不必下载。</p>
+      </div>
+      <div class="date-rule-box">
+        <label class="field">补全年份<input id="import-year" type="number" min="2000" max="2100"></label>
+        <label class="check-line"><input id="avoid-future" type="checkbox" checked>如果补全后的日期在未来，则自动归入上一年</label>
+        <p id="date-rule-example" class="field-hint"></p>
+      </div>
+      <div class="modal-actions"><button type="button" class="button" data-close="add-dialog">取消</button><button type="submit" class="button primary" id="confirm-add">创建音频记录</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="record-menu-dialog" class="modal small-modal">
+    <div class="modal-header"><div><span class="eyebrow">记录设置</span><h2>音频信息</h2></div><button class="icon-button" data-close="record-menu-dialog">×</button></div>
+    <label class="field">备注名<input id="edit-alias" placeholder="留空则使用完整真实文件名"></label>
+    <p class="field-hint">备注名只用于替换大标题；下方始终保留真实文件名。</p>
+    <label class="field">音频说明<textarea id="edit-description" rows="3" placeholder="用一段文字描述这段音频的内容、背景或结论"></textarea></label>
+    <label class="field">完整录音日期<input id="edit-date" type="date"></label>
+    <label class="field">云端音频地址<input id="edit-url" type="url" placeholder="https://... 或 http://..."></label>
+    <p class="field-hint">播放或下载时优先尝试原地址；HTTPS 失败后自动尝试 HTTP，不修改这里保存的原始链接。</p>
+    <div class="modal-actions"><button class="button danger-text" id="delete-record">移入回收站</button><button class="button primary" id="save-record-settings">保存</button></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal confirm-modal" aria-labelledby="confirm-title">
+    <div class="confirm-body">
+      <span class="confirm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><path d="M12 17.5v.5"/></svg></span>
+      <div class="confirm-copy"><h2 id="confirm-title">请确认</h2><p id="confirm-message"></p></div>
+    </div>
+    <div class="modal-actions"><button type="button" class="button" id="confirm-cancel">取消</button><button type="button" class="button primary" id="confirm-ok">确认</button></div>
+  </dialog>
+
+  <input id="transcript-file" type="file" accept=".docx,.txt,.md" hidden>
+  <input id="replace-audio-file" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg" hidden>
+  <div id="record-context-menu" class="context-menu" role="menu" hidden>
+    <div class="context-menu-title" id="context-menu-title"></div>
+    <button type="button" role="menuitem" data-context-action="edit">修改记录</button>
+    <button type="button" role="menuitem" data-context-action="favorite" id="context-favorite">收藏</button>
+    <div class="context-menu-separator"></div>
+    <button type="button" role="menuitem" class="danger" data-context-action="delete">移入回收站</button>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
