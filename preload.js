@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("FoxJiNative", {
   fileUrl: relativePath => ipcRenderer.invoke("foxji:file-url", relativePath),
   saveAudioFile: (sourcePath, record) => ipcRenderer.invoke("foxji:save-audio-file", sourcePath, record),
   saveTranscriptFile: (sourcePath, record, fileName) => ipcRenderer.invoke("foxji:save-transcript-file", sourcePath, record, fileName),
+  saveSummaryFile: (sourcePath, record, fileName) => ipcRenderer.invoke("foxji:save-summary-file", sourcePath, record, fileName),
   saveAudioBuffer: (buffer, record) => ipcRenderer.invoke("foxji:save-audio-buffer", buffer, record),
   deleteFile: relativePath => ipcRenderer.invoke("foxji:delete-file", relativePath),
   deleteRecord: record => ipcRenderer.invoke("foxji:delete-record", record),

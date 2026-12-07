@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
+  <title>狐小记 · 更新助手</title>
+  <style>
+    :root { --green:#39745b; --green-dark:#28553f; --green-soft:#e9f2ed; --ink:#23332c; --muted:#728078; --line:#dde5df; --surface:#fff; --bg:#f4f5f2; --purple:#6c52a8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif; }
+    .app { max-width:820px; margin:0 auto; padding:34px 28px 26px; }
+    header { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+    .logo { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; background:var(--green); color:white; font-size:23px; font-weight:750; box-shadow:0 7px 18px rgba(45,94,70,.18); }
+    h1 { margin:0; font-size:23px; line-height:1.25; }
+    header p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:14px; box-shadow:0 3px 12px rgba(31,55,42,.04); }
+    .versions { display:grid; grid-template-columns:1fr 42px 1fr; align-items:center; gap:10px; }
+    .version-box { padding:14px 16px; border:1px solid var(--line); border-radius:11px; background:#fbfcfa; min-width:0; }
+    .version-box.target { border-color:#bcd5c7; background:#f3f8f5; }
+    .version-box span { display:block; color:var(--muted); font-size:11px; margin-bottom:2px; }
+    .version-box strong { font-size:23px; letter-spacing:.3px; }
+    .version-box small { display:block; color:var(--muted); margin-top:2px; min-height:18px; }
+    .arrow { text-align:center; color:var(--green); font-size:24px; }
+    .picker { display:flex; gap:9px; margin-top:16px; }
+    input[type=text] { flex:1; min-width:0; border:1px solid var(--line); border-radius:9px; padding:10px 12px; color:var(--ink); background:#fff; outline:none; }
+    input[type=text]:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(57,116,91,.10); }
+    button { border:1px solid var(--line); border-radius:9px; padding:9px 15px; background:#fff; color:var(--ink); font:inherit; cursor:pointer; transition:.15s; }
+    button:hover:not(:disabled) { border-color:#9bb8a8; background:#f7faf8; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    button.primary { background:var(--green); border-color:var(--green); color:#fff; font-weight:650; }
+    button.primary:hover:not(:disabled) { background:var(--green-dark); border-color:var(--green-dark); }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .row h2 { margin:0; font-size:15px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .notes { margin-top:12px; max-height:250px; overflow:auto; white-space:pre-wrap; background:#f8faf8; border:1px solid var(--line); border-radius:10px; padding:14px 16px; color:#425248; font-size:12px; line-height:1.7; }
+    .notes[hidden] { display:none; }
+    .notice { display:flex; gap:11px; padding:13px 15px; border-radius:10px; background:#fff8e8; border:1px solid #efdfb6; color:#755d22; font-size:12px; }
+    .notice strong { display:block; margin-bottom:2px; }
+    .status { min-height:22px; margin-top:12px; color:var(--muted); font-size:12px; }
+    .status.error { color:#a13f3f; }
+    .status.success { color:var(--green); }
+    .progress { height:7px; border-radius:99px; background:#e7ece8; overflow:hidden; margin-top:8px; }
+    .progress > div { width:0; height:100%; background:var(--green); transition:width .25s; }
+    footer { color:var(--muted); font-size:11px; text-align:center; margin-top:18px; }
+    .overlay { position:fixed; inset:0; display:grid; place-items:center; background:rgba(22,35,28,.42); padding:20px; }
+    .overlay[hidden] { display:none; }
+    .dialog { width:min(460px,100%); background:#fff; border-radius:15px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .dialog h3 { margin:0 0 8px; font-size:18px; }
+    .dialog p { margin:0; color:#5f6d65; font-size:13px; }
+    .dialog-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:22px; }
+    .drop-active { outline:2px dashed var(--green); outline-offset:4px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">狐</div>
+      <div><h1>狐小记更新助手</h1><p>选择官方绿色版压缩包，即可在当前目录安全更新</p></div>
+    </header>
+
+    <section class="card">
+      <div class="versions">
+        <div class="version-box"><span>本地程序版本</span><strong id="local-version">读取中…</strong><small id="local-date">当前安装目录</small></div>
+        <div class="arrow">→</div>
+        <div class="version-box target"><span>更新包版本</span><strong id="target-version">未选择</strong><small id="target-date">请选择 FoxJi-Windows-x64.zip</small></div>
+      </div>
+      <div class="picker">
+        <input id="zip-path" type="text" placeholder="选择或拖入 FoxJi-Windows-x64.zip" readonly>
+        <button id="browse">选择压缩包</button>
+      </div>
+      <div class="status" id="inspect-status">等待选择更新包。</div>
+    </section>
+
+    <section class="card">
+      <div class="row"><div><h2>版本更新说明</h2><div class="muted" id="notes-range">选择更新包后可查看</div></div><button id="show-notes" disabled>查看更新说明</button></div>
+      <div class="notes" id="notes" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="notice"><div>ⓘ</div><div><strong>更新前请完全退出狐小记主程序</strong>更新助手会自动关闭自身并切换到后台完成替换；五个数据文件夹会原样保留。如更新失败，会尝试回滚到更新前状态。</div></div>
+      <div class="row" style="margin-top:16px"><div class="muted">不会删除或覆盖：data / audios / transcripts / summaries / tags</div><button class="primary" id="start-update" disabled>开始更新</button></div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div class="status" id="update-status"></div>
+    </section>
+
+    <footer>狐小记 FoxJi · 更新助手与主程序共用同一绿色版运行时</footer>
+  </main>
+
+  <div class="overlay" id="confirm-overlay" hidden>
+    <div class="dialog">
+      <h3>确认更新狐小记？</h3>
+      <p id="confirm-text">更新期间请不要打开狐小记主程序。</p>
+      <div class="dialog-actions"><button id="cancel-update">取消</button><button class="primary" id="confirm-update">确认并更新</button></div>
+    </div>
+  </div>
+  <script src="updater.js"></script>
+</body>
+</html>

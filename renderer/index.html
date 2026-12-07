@@ -51,7 +51,7 @@
         <div class="filter-bar">
           <label>年份<select id="filter-year"><option value="all">全部年份</option></select></label>
           <label>月份<select id="filter-month"><option value="all">全部月份</option></select></label>
-          <label>来源<select id="filter-source"><option value="all">全部来源</option><option value="local">有本地文件</option><option value="link">有云端链接</option><option value="none">未关联音频</option></select></label>
+          <label>来源<select id="filter-source"><option value="all">全部来源</option><option value="local">有本地文件</option><option value="link">有云端链接</option><option value="none">未关联音频</option><option value="noaudio">无录音会议</option></select></label>
           <label>标签<select id="filter-tag"><option value="all">全部标签</option></select></label>
           <label class="sort-control">排序<select id="sort-order"><option value="date-desc">日期：新到旧</option><option value="date-asc">日期：旧到新</option><option value="title">标题</option><option value="duration">时长</option></select></label>
           <button class="text-button" id="reset-filters">重置</button>
@@ -59,9 +59,15 @@
         <div class="library-layout">
           <section class="record-panel">
             <div class="panel-heading"><span id="record-count">0 条记录</span><span>按年月分组</span></div>
-            <div id="record-list" class="record-list"></div>
+            <div class="list-scroll-shell">
+              <div id="record-list" class="record-list"></div>
+              <button type="button" class="back-to-top" id="list-back-to-top" aria-label="音频列表回到顶部" title="回到顶部" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>顶部</span></button>
+            </div>
           </section>
-          <section id="record-detail" class="detail-panel"></section>
+          <div class="detail-scroll-shell">
+            <section id="record-detail" class="detail-panel"></section>
+            <button type="button" class="back-to-top" id="detail-back-to-top" aria-label="音频详情回到顶部" title="回到顶部" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>顶部</span></button>
+          </div>
         </div>
       </section>
 
@@ -87,16 +93,21 @@
 
   <dialog id="add-dialog" class="modal">
     <form id="add-form" method="dialog">
-      <div class="modal-header"><div><span class="eyebrow">建立音频主记录</span><h2>添加音频</h2></div><button type="button" class="icon-button" data-close="add-dialog" aria-label="关闭">×</button></div>
+      <div class="modal-header"><div><span class="eyebrow">建立主记录</span><h2>添加音频</h2></div><button type="button" class="icon-button" data-close="add-dialog" aria-label="关闭">×</button></div>
       <div class="source-tabs" role="tablist"><button type="button" class="active" data-source-tab="local">上传本地音频</button><button type="button" data-source-tab="link">添加阿里云链接</button></div>
       <div id="add-local-pane" class="source-pane active">
-        <label class="drop-zone" for="audio-files"><strong>选择一个或多个音频文件</strong><span>支持常见音频格式；文件名示例：05月07日 德阳中小 威卡自控1.mp3</span><input id="audio-files" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg" multiple></label>
+        <label class="drop-zone" for="audio-files"><strong>选择一个或多个音频文件</strong><span>支持常见音频格式；文件名示例：05月07日 14_30 德阳中小 威卡自控1.mp3</span><input id="audio-files" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg" multiple></label>
         <div id="file-preview" class="file-preview">尚未选择文件</div>
       </div>
       <div id="add-link-pane" class="source-pane">
-        <label class="field">音频文件名<input id="link-name" placeholder="05月07日 德阳中小 威卡自控1.mp3"></label>
+        <label class="field">音频文件名<input id="link-name" placeholder="05月07日 14_30 德阳中小 威卡自控1.mp3"></label>
         <label class="field">阿里云视频点播音频地址<input id="link-url" type="url" placeholder="https://... 或 http://..."></label>
         <p class="field-hint">支持 HTTP 与 HTTPS；HTTPS 连接失败时会尝试同地址的 HTTP 版本。正式版可只保存地址，不必下载。</p>
+      </div>
+      <label class="check-line no-audio-option" for="no-audio-check"><input id="no-audio-check" type="checkbox">此会议无录音（不上传音频、也不填链接，只建立文字记录）</label>
+      <div id="add-noaudio-pane" class="source-pane">
+        <label class="field">会议名称 / 标题<input id="noaudio-name" placeholder="例：05月07日 14_30 项目复盘会（无录音）"></label>
+        <p class="field-hint">名称里写明月日与时分会自动识别（支持 14_30 / 14:30 / 14：30）。创建后可直接填写会议总结、上传转写文档、添加标签与会议说明；这类记录不会在「资料补齐」里提示缺少音频，之后也能在「记录设置」里改回有音频。</p>
       </div>
       <div class="date-rule-box">
         <label class="field">补全年份<input id="import-year" type="number" min="2000" max="2100"></label>
@@ -108,13 +119,19 @@
   </dialog>
 
   <dialog id="record-menu-dialog" class="modal small-modal">
-    <div class="modal-header"><div><span class="eyebrow">记录设置</span><h2>音频信息</h2></div><button class="icon-button" data-close="record-menu-dialog">×</button></div>
-    <label class="field">备注名<input id="edit-alias" placeholder="留空则使用完整真实文件名"></label>
-    <p class="field-hint">备注名只用于替换大标题；下方始终保留真实文件名。</p>
-    <label class="field">音频说明<textarea id="edit-description" rows="3" placeholder="用一段文字描述这段音频的内容、背景或结论"></textarea></label>
-    <label class="field">完整录音日期<input id="edit-date" type="date"></label>
-    <label class="field">云端音频地址<input id="edit-url" type="url" placeholder="https://... 或 http://..."></label>
-    <p class="field-hint">播放或下载时优先尝试原地址；HTTPS 失败后自动尝试 HTTP，不修改这里保存的原始链接。</p>
+    <div class="modal-header"><div><span class="eyebrow">记录设置</span><h2 id="record-settings-title">音频信息</h2></div><button class="icon-button" data-close="record-menu-dialog">×</button></div>
+    <label class="check-line no-audio-option record-mode-toggle" for="edit-noaudio-check"><input id="edit-noaudio-check" type="checkbox">此会议无录音（仅保存文字资料，不关联音频文件）</label>
+    <p class="field-hint" id="edit-noaudio-hint"></p>
+    <label class="field"><span id="edit-title-label">备注名</span><input id="edit-alias" placeholder="留空则使用完整真实文件名"></label>
+    <p class="field-hint" id="edit-title-hint">备注名只用于替换大标题；下方始终保留真实文件名。</p>
+    <label class="field"><span id="edit-description-label">音频说明</span><textarea id="edit-description" rows="3" placeholder="用一段文字描述这段音频的内容、背景或结论"></textarea></label>
+    <label class="field"><span id="edit-date-label">完整录音日期</span><input id="edit-date" type="date"></label>
+    <label class="field"><span id="edit-time-label">录音时间（时:分）</span><input id="edit-time" type="time"></label>
+    <p class="field-hint" id="edit-time-hint">从文件名识别到的时分会显示在这里，可手动修改；留空表示不记录具体时间。</p>
+    <div id="edit-url-field">
+      <label class="field"><span>云端音频地址</span><input id="edit-url" type="url" placeholder="https://... 或 http://..."></label>
+      <p class="field-hint">播放或下载时优先尝试原地址；HTTPS 失败后自动尝试 HTTP，不修改这里保存的原始链接。</p>
+    </div>
     <div class="modal-actions"><button class="button danger-text" id="delete-record">移入回收站</button><button class="button primary" id="save-record-settings">保存</button></div>
   </dialog>
 
@@ -127,6 +144,7 @@
   </dialog>
 
   <input id="transcript-file" type="file" accept=".docx,.txt,.md" hidden>
+  <input id="summary-file" type="file" accept=".docx,.txt,.md" hidden>
   <input id="replace-audio-file" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg" hidden>
   <div id="record-context-menu" class="context-menu" role="menu" hidden>
     <div class="context-menu-title" id="context-menu-title"></div>
@@ -134,6 +152,12 @@
     <button type="button" role="menuitem" data-context-action="favorite" id="context-favorite">收藏</button>
     <div class="context-menu-separator"></div>
     <button type="button" role="menuitem" class="danger" data-context-action="delete">移入回收站</button>
+  </div>
+  <div id="completeness-context-menu" class="context-menu" role="menu" hidden>
+    <div class="context-menu-title" id="completeness-menu-title"></div>
+    <button type="button" role="menuitem" data-completeness-action="ignore" id="completeness-ignore">忽略缺失</button>
+    <div class="context-menu-separator"></div>
+    <button type="button" role="menuitem" data-completeness-action="open">查看音频详情</button>
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>
