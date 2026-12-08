@@ -194,30 +194,6 @@ FoxJi-Source/
     └── assets/          # Logo 与应用图标
 ```
 
----
-
-## 上传到 GitHub 时
-
-创建仓库时，**`Add .gitignore` 选择 `Node`**（本项目基于 Electron / npm，Node 模板会忽略 `node_modules/`、日志和环境变量文件）。
-
-选完 Node 之后，请再补充以下项目专属规则：
-
-```gitignore
-# 编译产物与个人资料（切勿提交）
-release*/
-*.zip
-*.exe
-data/
-audios/
-transcripts/
-summaries/
-tags/
-runtime/
-Thumbs.db
-.DS_Store
-```
-
-> ⚠️ `audios/`、`transcripts/`、`summaries/`、`tags/` 里是**你的真实录音与文档**，体积大且涉及隐私，务必不要提交到公开仓库。`README.md` 引用的图片请放在仓库根目录的 `images/` 文件夹中。
 
 ---
 
